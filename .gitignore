@@ -4,3 +4,5 @@
 *.zip
 .terraform.lock.hcl
 terraform.tfvars
+lz/.stack.env
+evidence/
