@@ -1,6 +1,19 @@
 #!/usr/bin/env bash
-# Fails if any resource tagged lz-lab=true is left in sandbox.
+# Fails if any live resource tagged lz-lab=true is left in sandbox. The tagging
+# index keeps terminated instances and deleted volumes for about an hour, so each
+# hit is confirmed against the service before it counts.
 source "$(dirname "$0")/lib.sh"
-LEFT="$(as_sandbox aws resourcegroupstaggingapi get-resources --region "$REGION" \
-  --tag-filters Key=lz-lab,Values=true --query 'length(ResourceTagMappingList)' --output text)"
+LEFT=0
+for arn in $(as_sandbox aws resourcegroupstaggingapi get-resources --region "$REGION" \
+    --tag-filters Key=lz-lab,Values=true --query 'ResourceTagMappingList[].ResourceARN' --output text); do
+  id="${arn##*/}"
+  case "$arn" in
+    *:instance/*)
+      st="$(as_sandbox aws ec2 describe-instances --region "$REGION" --instance-ids "$id" --query 'Reservations[0].Instances[0].State.Name' --output text 2>/dev/null || echo gone)"
+      [[ "$st" == "terminated" || "$st" == "gone" ]] && continue ;;
+    *:volume/*)
+      as_sandbox aws ec2 describe-volumes --region "$REGION" --volume-ids "$id" >/dev/null 2>&1 || continue ;;
+  esac
+  echo "left: $arn"; LEFT=$((LEFT+1))
+done
 [[ "$LEFT" == "0" ]] && echo "verify-gone: clean" || { echo "verify-gone: $LEFT resources left"; exit 1; }
