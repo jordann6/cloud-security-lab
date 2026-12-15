@@ -13,6 +13,12 @@ for arn in $(as_sandbox aws resourcegroupstaggingapi get-resources --region "$RE
       [[ "$st" == "terminated" || "$st" == "gone" ]] && continue ;;
     *:volume/*)
       as_sandbox aws ec2 describe-volumes --region "$REGION" --volume-ids "$id" >/dev/null 2>&1 || continue ;;
+    *:security-group/*)
+      as_sandbox aws ec2 describe-security-groups --region "$REGION" --group-ids "$id" >/dev/null 2>&1 || continue ;;
+    arn:aws:s3:::*)
+      as_sandbox aws s3api head-bucket --bucket "${arn#arn:aws:s3:::}" >/dev/null 2>&1 || continue ;;
+    *:role/*)
+      as_sandbox aws iam get-role --role-name "$id" >/dev/null 2>&1 || continue ;;
   esac
   echo "left: $arn"; LEFT=$((LEFT+1))
 done

@@ -69,7 +69,9 @@ gd_wait() {
 sh_wait() {
   local iid="$1" timeout="$2" start; start="$(now_s)"
   if ! as_sandbox aws securityhub describe-hub --region "$REGION" >/dev/null 2>&1; then echo not_enrolled; return 0; fi
-  local filt; filt="$(python3 -c 'import json,sys;print(json.dumps({"ResourceId":[{"Value":sys.argv[1],"Comparison":"CONTAINS"}],"ProductName":[{"Value":"GuardDuty","Comparison":"EQUALS"}]}))' "$iid")"
+  # ResourceId accepts EQUALS and PREFIX only, so match the instance ARN exactly.
+  local arn; arn="arn:aws:ec2:${REGION}:$(acct_id sandbox):instance/${iid}"
+  local filt; filt="$(python3 -c 'import json,sys;print(json.dumps({"ResourceId":[{"Value":sys.argv[1],"Comparison":"EQUALS"}],"ProductName":[{"Value":"GuardDuty","Comparison":"EQUALS"}]}))' "$arn")"
   while (( $(now_s) - start < timeout )); do
     local c; c="$(as_security aws securityhub get-findings --region "$REGION" --filters "$filt" \
       --max-items 1 --query 'Findings[0].CreatedAt' --output text 2>&1 || true)"
