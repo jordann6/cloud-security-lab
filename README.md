@@ -77,7 +77,7 @@ Every resource is tagged `lz-lab=true`, and `verify-gone.sh` fails the run if an
 - Credentials are assumed through the organization role and parsed with `read -r`, never printed.
 - The image is copied with `crane` straight from public ECR, so no Docker daemon is needed and the push takes under a minute.
 - Detections are measured by polling the security account, not by trusting a service's own console, so the numbers include the delay a responder would actually see.
-- The lab passes the shared platform-guardrails gate. The decoy access key is the single narrow exception (NET-5 skips a key only when its user is tagged `lz-lab = "true"`), and the existing Checkov findings on the intentional threat surface sit in a baseline. The conftest rule NET-1 still fails on the deliberately open security group, because conftest has no baseline mechanism.
+- The lab passes the shared platform-guardrails gate. The decoy access key is the single narrow exception (NET-5 skips a key only when its user is tagged `lz-lab = "true"`), the deliberately open security group is the second (NET-1 skips a group only when it is tagged `lz-lab = "true"`), and the existing Checkov findings on the intentional threat surface sit in a baseline.
 
 ### What broke
 
