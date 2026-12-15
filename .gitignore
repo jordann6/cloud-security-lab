@@ -6,3 +6,18 @@
 terraform.tfvars
 lz/.stack.env
 evidence/
+
+# --- platform-guardrails ---
+*.tfvars
+!example.tfvars
+tfplan
+plan.json
+crash.log
+.env
+.envrc
+kubeconfig
+*.kubeconfig
+*.pem
+*.ppk
+.checkov.json
+infracost.json

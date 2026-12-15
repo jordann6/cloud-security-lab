@@ -17,6 +17,8 @@ for arn in $(as_sandbox aws resourcegroupstaggingapi get-resources --region "$RE
       as_sandbox aws ec2 describe-security-groups --region "$REGION" --group-ids "$id" >/dev/null 2>&1 || continue ;;
     arn:aws:s3:::*)
       as_sandbox aws s3api head-bucket --bucket "${arn#arn:aws:s3:::}" >/dev/null 2>&1 || continue ;;
+    *:repository/*)
+      as_sandbox aws ecr describe-repositories --region "$REGION" --repository-names "${arn##*repository/}" >/dev/null 2>&1 || continue ;;
     *:role/*)
       as_sandbox aws iam get-role --role-name "$id" >/dev/null 2>&1 || continue ;;
   esac
