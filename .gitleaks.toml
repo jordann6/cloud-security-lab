@@ -12,6 +12,7 @@ description = "Intentional lab fixtures, not real secrets"
 paths = [
   '''attack/\.loot/.*''',
   '''terraform/modules/threat-surface-s3/main.tf''',   # staged fake customer PII
+  '''docs/kill-chain-documentation\.md''',            # key IDs from a destroyed lab run, IDs only
 ]
 regexes = [
   '''123-45-6789''',

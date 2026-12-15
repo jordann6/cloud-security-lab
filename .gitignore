@@ -4,6 +4,23 @@
 *.zip
 .terraform.lock.hcl
 terraform.tfvars
+lz/.stack.env
+evidence/
+
+# --- platform-guardrails ---
+*.tfvars
+!example.tfvars
+tfplan
+plan.json
+crash.log
+.env
+.envrc
+kubeconfig
+*.kubeconfig
+*.pem
+*.ppk
+.checkov.json
+infracost.json
 
 # Attacker loot: exfiltrated data and leaked credentials from kill-chain runs
 attack/.loot/

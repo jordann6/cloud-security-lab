@@ -3,7 +3,8 @@ resource "aws_iam_user" "compromised" {
   name = "${var.project_name}-compromised-user"
 
   tags = {
-    Name = "${var.project_name}-compromised-user"
+    Name   = "${var.project_name}-compromised-user"
+    lz-lab = "true" # marks the decoy for the platform-guardrails NET-5 exception
   }
 }
 

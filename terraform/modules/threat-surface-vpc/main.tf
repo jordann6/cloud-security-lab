@@ -68,7 +68,8 @@ resource "aws_security_group" "permissive" {
   }
 
   tags = {
-    Name = "${var.project_name}-permissive-sg"
+    Name   = "${var.project_name}-permissive-sg"
+    lz-lab = "true" # marks the deliberate threat surface for the platform-guardrails NET-1 exception
   }
 }
 
