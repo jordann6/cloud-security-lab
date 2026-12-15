@@ -18,10 +18,10 @@ permissions:
 
 jobs:
   static:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@b385bfd5e7e4a290ae88fcad58c6f2bbf5875fd5 # untagged b385bfd5e7e4
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@21dd8df3b253d13962e3e0328001d9444a539bc8 # untagged 21dd8df3b253
     with:
       terraform_dir: terraform
-      guardrails_ref: b385bfd5e7e4a290ae88fcad58c6f2bbf5875fd5
+      guardrails_ref: 21dd8df3b253d13962e3e0328001d9444a539bc8
       # Set once the repo has a baseline committed:
       checkov_baseline: terraform/.checkov.baseline
 
@@ -35,7 +35,7 @@ jobs:
   # Uncomment once it does:
   #
   # finops:
-  #   uses: jordann6/platform-guardrails/.github/workflows/finops-gate.yml@b385bfd5e7e4a290ae88fcad58c6f2bbf5875fd5 # untagged b385bfd5e7e4
+  #   uses: jordann6/platform-guardrails/.github/workflows/finops-gate.yml@21dd8df3b253d13962e3e0328001d9444a539bc8 # untagged 21dd8df3b253
   #   permissions:
   #     contents: read
   #     pull-requests: write
@@ -43,6 +43,6 @@ jobs:
   #     terraform_dir: terraform
   #     max_monthly_increase: "50"   # USD/month a PR may add before it fails
   #     fail_on_cost: true           # false = comment only
-  #     guardrails_ref: b385bfd5e7e4a290ae88fcad58c6f2bbf5875fd5
+  #     guardrails_ref: 21dd8df3b253d13962e3e0328001d9444a539bc8
   #   secrets:
   #     INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
