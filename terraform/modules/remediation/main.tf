@@ -90,9 +90,9 @@ resource "aws_iam_role_policy" "remediation" {
         Resource = "*"
       },
       {
-        Sid    = "SNSPublish"
-        Effect = "Allow"
-        Action = "sns:Publish"
+        Sid      = "SNSPublish"
+        Effect   = "Allow"
+        Action   = "sns:Publish"
         Resource = aws_sns_topic.alerts.arn
       },
       {
@@ -404,7 +404,7 @@ resource "aws_cloudwatch_event_rule" "guardduty_ec2" {
     source      = ["aws.guardduty"]
     detail-type = ["GuardDuty Finding"]
     detail = {
-      type = [{ prefix = "UnauthorizedAccess:EC2" }, { prefix = "Recon:EC2" }]
+      type     = [{ prefix = "UnauthorizedAccess:EC2" }, { prefix = "Recon:EC2" }]
       severity = [{ numeric = [">=", 5] }]
     }
   })
@@ -436,7 +436,7 @@ resource "aws_cloudwatch_event_rule" "guardduty_iam" {
     source      = ["aws.guardduty"]
     detail-type = ["GuardDuty Finding"]
     detail = {
-      type = [{ prefix = "UnauthorizedAccess:IAMUser" }, { prefix = "Discovery:IAMUser" }, { prefix = "Persistence:IAMUser" }]
+      type     = [{ prefix = "UnauthorizedAccess:IAMUser" }, { prefix = "Discovery:IAMUser" }, { prefix = "Persistence:IAMUser" }]
       severity = [{ numeric = [">=", 5] }]
     }
   })
@@ -468,7 +468,7 @@ resource "aws_cloudwatch_event_rule" "guardduty_s3" {
     source      = ["aws.guardduty"]
     detail-type = ["GuardDuty Finding"]
     detail = {
-      type = [{ prefix = "Policy:S3" }, { prefix = "Exfiltration:S3" }, { prefix = "UnauthorizedAccess:S3" }]
+      type     = [{ prefix = "Policy:S3" }, { prefix = "Exfiltration:S3" }, { prefix = "UnauthorizedAccess:S3" }]
       severity = [{ numeric = [">=", 5] }]
     }
   })

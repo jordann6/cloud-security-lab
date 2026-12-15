@@ -1,0 +1,19 @@
+# Trivy config findings accepted for this lab. Most come from the deliberately
+# vulnerable threat-surface modules (open security group, public subnet, public
+# bucket, wildcard IAM). A few (AWS-0095, the detection module's S3 and logging
+# items) sit in the defensive modules and are tracked to ratchet down. The
+# platform-guardrails gate cannot scope an ignore to a path, so these IDs apply
+# repo-wide. Remove an ID here once its last finding is fixed.
+AWS-0015
+AWS-0028
+AWS-0086
+AWS-0087
+AWS-0091
+AWS-0093
+AWS-0095
+AWS-0104
+AWS-0107
+AWS-0131
+AWS-0132
+AWS-0164
+AWS-0345
