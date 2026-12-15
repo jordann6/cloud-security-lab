@@ -42,6 +42,54 @@ Deployed as a DaemonSet with the `modern_ebpf` driver and Falcosidekick for aler
 **OPA Gatekeeper:**
 Three constraint templates enforce preventive controls: deny privileged containers (`K8sDenyPrivileged`), deny host namespace access (`K8sDenyHostNamespace`), and deny containers running as root (`K8sDenyRunAsRoot`). System namespaces (`kube-system`, `gatekeeper-system`, `falco`) are excluded.
 
+## LZ Mode
+
+### Problem
+
+The standalone lab proves detections in a throwaway account. That says little about whether an organization's real controls would catch the same attack. LZ mode runs the attacks in the sandbox account of my AWS landing zone and reads every detection from the security account, the delegated admin, so the test is the organization's own GuardDuty, Config, Security Hub, Macie, Inspector, Access Analyzer and service control policies. Each scenario records the seconds from the attack to each detection, so a gap shows up as a number or as `none`.
+
+### Flow
+
+```
+sandbox account (attack)  ->  security account (GuardDuty, Config, Security Hub, Macie, Inspector, Access Analyzer)
+                          ->  forensics account (Step Functions runbook)
+```
+
+Figure 1. Attacks run only in sandbox. Detections are read from the security account, and the forensics runbook starts from `security-findings`. A diagram with the official AWS icons is still to do.
+
+### Results
+
+| Scenario | Detector | Time to detection | Notes |
+|---|---|---|---|
+| 01 Leaked instance credentials | GuardDuty | 1,319 s | Runbook reports, sandbox has no target role |
+| 05 Unencrypted EBS | Service control policy | 6 s | Denied at the API, nothing created |
+| 06 Crypto DNS lookup | GuardDuty | 247 s | Runbook reports |
+| 07 Open SSH | Config, Security Hub | 138 s, 172 s | Detective only |
+| 08 Public bucket and cross-account role | Access Analyzer | none | Bucket was not blocked, role not flagged in 35 minutes |
+| 09 Macie fake PII | Macie | 296 s finding, 703 s job done | Never reached Security Hub |
+| 10 Vulnerable image in ECR | Inspector, Security Hub | 186 s, 217 s | 20 findings on an Amazon Linux 2 image from January 2021 |
+
+Every resource is tagged `lz-lab=true`, and `verify-gone.sh` fails the run if anything tagged that way is still live in sandbox.
+
+### Decisions
+
+- Attacks use fabricated data only (the SSA sample SSN, the standard Visa test card) and a private sandbox account, so nothing real is ever exposed.
+- Credentials are assumed through the organization role and parsed with `read -r`, never printed.
+- The image is copied with `crane` straight from public ECR, so no Docker daemon is needed and the push takes under a minute.
+- Detections are measured by polling the security account, not by trusting a service's own console, so the numbers include the delay a responder would actually see.
+- The lab passes the shared platform-guardrails gate. The decoy access key is the single narrow exception (NET-5 skips a key only when its user is tagged `lz-lab = "true"`), and the intentionally open security group sits in a Checkov baseline.
+
+### What broke
+
+- The first Inspector run hung for five minutes because sandbox was never an Inspector member, so the enable call was denied while the script kept waiting. Sandbox is now associated from the security account and ECR scanning is on.
+- Security Hub `ResourceId` filters accept `EQUALS` or `PREFIX` only, so my `CONTAINS` match never returned anything until I switched to the exact ARN.
+- Scenario 08 showed a real gap. No account has S3 Block Public Access, so a public bucket policy succeeded. The root SCP only denies changing a setting that does not exist yet.
+- Access Analyzer did not flag a role trusting an AWS-owned external account in 35 minutes, and the Macie finding never appeared in Security Hub in 30 minutes. Neither is explained yet.
+
+### At production scale
+
+One sandbox account and one run at a time is fine for a lab. A production version would run scenarios on a schedule, alert when any time-to-detection regresses past a budget, and send a missing detection to the owning team as a ticket. Public-bucket prevention would be an account-level Block Public Access setting enforced organization-wide, not a detective control. Inspector, Macie and GuardDuty would be enabled automatically for every new account rather than enrolled by hand.
+
 ## Kill Chain: MITRE ATT&CK Mapping
 
 | Phase | Tactic | Technique | Action | Result |
