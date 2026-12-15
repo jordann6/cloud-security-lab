@@ -21,3 +21,9 @@ kubeconfig
 *.ppk
 .checkov.json
 infracost.json
+
+# Attacker loot: exfiltrated data and leaked credentials from kill-chain runs
+attack/.loot/
+
+# macOS
+.DS_Store
